@@ -15,6 +15,8 @@ Cada ítem: origen · prioridad · complejidad (S/M/L) · dependencias.
 
 ## Media
 
+- **Filas de pendientes dentro del modal son clickeables pero no hacen nada** — origen: grabación de Cristian 2026-05-28 (eventos t=114434, 115885, 117082 · 3 clicks consecutivos sobre la misma fila del pendiente en la hoja de vida de `2-126872`) · S.
+  Decidir qué debe hacer ese click: abrir un detalle ampliado del pendiente (descripción, tareas, seguimientos, adjuntos), permitir cambio de estado, o simplemente quitar el cursor pointer si no debe ser clickeable. Conversar con Cristian antes de implementar.
 - **Persistencia en `localStorage`** — origen: CLAUDE.md §3.2 · M · requiere ADR previo. Auto-guardar el estado tras cada cambio + restaurar al cargar.
 - **Sincronización con Google Sheets** — origen: CLAUDE.md §3.2 · L · requiere ADR + autenticación.
 - **Códigos de resultado en programación** — origen: CLAUDE.md §3.1 · M · cuando los datos incluyan `Si/No/C1-C8/FS/Baja/NU`, validar render con código doble (prog + res) y agregar al CSS los colores faltantes (ya están definidos).
