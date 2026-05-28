@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280, initial-scale=1">
+<title>Gestión MP · HHHA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<!-- {{INLINE_CSS}} -->
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app">
+  <header class="header">
+    <div class="brand">
+      Gestión MP <small>HHHA · 2026</small>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" data-tab="dashboard">Dashboard</button>
+      <button class="tab" data-tab="programacion">Programación MP</button>
+      <button class="tab" data-tab="eventos">Eventos</button>
+      <button class="tab" data-tab="equipos">Equipos</button>
+      <button class="tab" data-tab="pendientes">Pendientes</button>
+    </nav>
+    <div class="actions">
+      <button class="btn btn-rec" id="btn-grabar" title="Grabar sesión de uso">
+        <span class="dot"></span><span class="label">Grabar</span>
+      </button>
+      <button class="btn" id="btn-export" title="Exportar JSON">⤓ Exportar</button>
+      <button class="btn" id="btn-import" title="Importar JSON">⤒ Importar</button>
+      <input type="file" id="file-import" accept="application/json" class="hidden">
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- DASHBOARD -->
+    <section class="view active" data-view="dashboard">
+      <div class="section-head">
+        <h2>Vista de mando</h2>
+        <span class="meta" id="dash-meta"></span>
+      </div>
+      <div class="kpi-grid" id="kpi-grid"></div>
+      <div class="dash-grid">
+        <div class="panel" id="panel-alertas">
+          <h3>Equipos &gt; 30 días no operativo / en servicio técnico <span class="count" id="alertas-count"></span></h3>
+          <div id="alertas-body"></div>
+        </div>
+        <div class="panel" id="panel-pendientes">
+          <h3>Pendientes abiertos <span class="count" id="pend-count"></span></h3>
+          <div id="pend-body"></div>
+        </div>
+        <div class="panel" id="panel-mp-mes">
+          <h3>MP del mes en curso <span class="count" id="mpmes-count"></span></h3>
+          <div id="mpmes-body"></div>
+        </div>
+        <div class="panel" id="panel-ultimos">
+          <h3>Últimos eventos <span class="count" id="ult-count"></span></h3>
+          <div id="ult-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROGRAMACIÓN MP -->
+    <section class="view" data-view="programacion">
+      <div class="section-head">
+        <h2>Programación MP 2026</h2>
+        <span class="meta">Carta anual · agrupada por familia</span>
+      </div>
+      <div class="filters">
+        <span class="lbl">Familia</span>
+        <select id="f-prog-fam"><option value="">Todas</option></select>
+        <span class="lbl">Mes</span>
+        <select id="f-prog-mes"><option value="">Todos</option></select>
+        <input type="search" id="f-prog-q" placeholder="Buscar inventario, equipo, marca, servicio…">
+        <span class="count" id="prog-count"></span>
+      </div>
+      <div id="prog-body"></div>
+    </section>
+
+    <!-- EVENTOS -->
+    <section class="view" data-view="eventos">
+      <div class="section-head">
+        <h2>Bitácora de eventos</h2>
+        <span class="meta">Mantenciones, OCs, envíos, visitas y solicitudes</span>
+      </div>
+      <div class="filters">
+        <span class="lbl">Tipo</span>
+        <select id="f-ev-tipo"><option value="">Todos</option></select>
+        <span class="lbl">Estado equipo</span>
+        <select id="f-ev-estado"><option value="">Todos</option></select>
+        <input type="search" id="f-ev-q" placeholder="Buscar inventario, equipo, ejecutor, folio, OC, observación…">
+        <span class="count" id="ev-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tbl-eventos">
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Tipo</th>
+              <th>Inv</th>
+              <th>Equipo</th>
+              <th>Servicio</th>
+              <th>Estado</th>
+              <th>Ejecutor</th>
+              <th>Folio / OC / Envío</th>
+              <th>Observación</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- EQUIPOS -->
+    <section class="view" data-view="equipos">
+      <div class="section-head">
+        <h2>Inventario de equipos</h2>
+        <span class="meta">Click en un equipo para ver su hoja de vida</span>
+      </div>
+      <div class="filters">
+        <span class="lbl">Familia</span>
+        <select id="f-eq-fam"><option value="">Todas</option></select>
+        <span class="lbl">Servicio</span>
+        <select id="f-eq-serv"><option value="">Todos</option></select>
+        <input type="search" id="f-eq-q" placeholder="Buscar inventario, equipo, marca, modelo, serie, ubicación…">
+        <span class="count" id="eq-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tbl-equipos">
+          <thead>
+            <tr>
+              <th>Inventario</th>
+              <th>Equipo</th>
+              <th>Familia</th>
+              <th>Marca / Modelo</th>
+              <th>N° Serie</th>
+              <th>Servicio</th>
+              <th>Ubicación</th>
+              <th>Frec.</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PENDIENTES -->
+    <section class="view" data-view="pendientes">
+      <div class="section-head">
+        <h2>Gestión de pendientes</h2>
+        <span class="meta">Compromisos vencidos resaltados</span>
+      </div>
+      <div class="filters">
+        <span class="lbl">Estado</span>
+        <select id="f-pe-estado"><option value="">Todos</option></select>
+        <input type="search" id="f-pe-q" placeholder="Buscar inventario, equipo, ejecutor, descripción…">
+        <span class="count" id="pe-count"></span>
+      </div>
+      <div class="tbl-wrap">
+        <table class="tbl" id="tbl-pendientes">
+          <thead>
+            <tr>
+              <th>Estado</th>
+              <th>Creado</th>
+              <th>Compromiso</th>
+              <th>Cierre</th>
+              <th>Inv</th>
+              <th>Equipo</th>
+              <th>Servicio</th>
+              <th>Ejecutor</th>
+              <th>Descripción</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span id="foot-meta"></span>
+    <span>HHHA · Hospital Hernán Henríquez Aravena · Temuco</span>
+  </footer>
+</div>
+
+<!-- Modal hoja de vida -->
+<div class="modal-bg" id="modal-bg">
+  <div class="modal" id="modal" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+    <div class="modal-head">
+      <div class="titles">
+        <h2 id="modal-title">Equipo</h2>
+        <div class="sub" id="modal-sub"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Cerrar">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Datos embebidos -->
+<script type="application/json" id="data">
+<!-- {{INLINE_DATA}} -->
+{"meta":{"generado":"placeholder","origen":"./data/data.json"},"equipos":[],"eventos":[],"pendientes":[],"programacion":[]}
+</script>
+
+<!-- {{INLINE_GRABADOR_JS}} -->
+<script src="./grabador.js"></script>
+<!-- {{INLINE_APP_JS}} -->
+<script src="./app.js"></script>
+</body>
+</html>
